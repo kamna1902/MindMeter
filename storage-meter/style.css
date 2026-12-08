@@ -1,0 +1,96 @@
+﻿:root {
+  --card: #16171b;
+  --foot: #131418;
+  --text: #f4f4f5;
+  --soft: #d4d4d8;
+  --mute: #8b8c94;
+  --dim: #6b6c73;
+  --line: rgba(255, 255, 255, .06);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background: #fff;
+  font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.mono { font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace; }
+.card {
+  width: min(598px, 100%);
+  background: var(--card);
+  border-radius: 20px;
+  padding: 22px 22px 0;
+  overflow: hidden;
+  color: var(--text);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.04) inset, 0 14px 34px rgba(0,0,0,.28), 0 2px 6px rgba(0,0,0,.2);
+}
+.top { display: flex; justify-content: space-between; align-items: baseline; }
+.total { display: flex; align-items: baseline; gap: 6px; }
+.big { font-size: 24px; font-weight: 500; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.of { font-size: 14px; font-weight: 500; color: var(--mute); }
+.rescan {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: none; border: 0; color: var(--dim);
+  font: 500 13px "Inter", sans-serif; cursor: pointer;
+  transform: translateY(-3px);
+  transition: color .2s, opacity .2s;
+}
+.rescan:hover:not(:disabled) { color: var(--soft); }
+.rescan:disabled { opacity: .45; cursor: default; }
+.rescan.spin svg { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.status {
+  position: relative; z-index: 1;
+  display: flex; align-items: center; gap: 8px;
+  height: 18px; margin-top: 8px;
+  font-size: 12.5px; font-weight: 500; color: var(--soft);
+  white-space: nowrap; overflow: hidden;
+}
+.status .path { font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 400; font-size: 11px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; }
+.status .ok { color: #4ade80; display: inline-flex; }
+.status .fade { animation: fadein .3s ease both; }
+/* canvas overlaps the status line so sparks can fly above the bar */
+.barwrap { position: relative; z-index: 2; height: 128px; margin: -24px 0 0; pointer-events: none; }
+.barwrap canvas { display: block; width: 100%; height: 100%; }
+.legend {
+  list-style: none;
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 11px 26px;
+  margin-top: 6px;
+  padding: 0 0 22px 2px;
+}
+.legend li { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 500; color: var(--text); }
+.legend .ic { width: 16px; height: 16px; flex: none; }
+.legend .nm { flex: 1; white-space: nowrap; }
+.legend .v { color: var(--dim); font-size: 12.5px; font-weight: 400; font-variant-numeric: tabular-nums; text-align: right; }
+.foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  height: 62px; margin: 0 -22px; padding: 0 20px 0 22px;
+  background: var(--foot);
+  border-top: 1px solid var(--line);
+}
+.msg { display: flex; align-items: center; gap: 9px; font-size: 12.5px; color: var(--soft); min-width: 0; }
+.msg .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msg.muted { color: var(--dim); }
+.msg .fade { animation: fadein .3s ease both; display: flex; align-items: center; gap: 9px; }
+.msg .ok { color: #4ade80; display: inline-flex; }
+.msg .spinner { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.15); border-top-color: rgba(255,255,255,.5); animation: spin .9s linear infinite; }
+@keyframes fadein { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+.action {
+  flex: none; border: 0; cursor: pointer;
+  padding: 8px 12px; border-radius: 9px;
+  background: rgba(255,255,255,.09); color: #e4e4e7;
+  font: 500 12.5px "Inter", sans-serif;
+  transition: background .2s, color .2s, opacity .25s, transform .1s;
+}
+.action:hover:not(:disabled) { background: rgba(255,255,255,.15); }
+.action:active:not(:disabled) { transform: scale(.97); }
+.action:disabled { background: rgba(255,255,255,.05); color: #55565c; cursor: default; }
+.action.hide { opacity: 0; pointer-events: none; }
+@media (max-width: 520px) {
+  .legend { grid-template-columns: repeat(2, 1fr); }
+  .big { font-size: 22px; }
+}

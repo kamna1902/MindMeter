@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
   "use strict";
 
   const API_BASE = "https://mindmeter-4.onrender.com";
@@ -14,37 +14,16 @@
   const stateError = document.getElementById("state-error");
 
   const scoreNumberEl = document.getElementById("score-number");
-  const scoreBandEl = document.getElementById("score-band");
-  const scoreContextEl = document.getElementById("score-context");
-  const gaugeFill = document.getElementById("gauge-fill");
+  const resultCaptionEl = document.getElementById("result-caption");
   const errorLabelEl = document.getElementById("error-label");
   const errorCopyEl = document.getElementById("error-copy");
-
-  const GAUGE_ARC_LENGTH = 314; // approx pi * r(100)
-
-  // ---------------------------------------------------------
-  // Draw tick marks on both gauges (0..10, every 2 units)
-  // ---------------------------------------------------------
-  function drawTicks() {
-    document.querySelectorAll(".gauge-ticks").forEach((g) => {
-      g.innerHTML = "";
-      const cx = 120, cy = 140, rOuter = 100, rInner = 90;
-      for (let i = 0; i <= 10; i += 2) {
-        const angle = Math.PI - (i / 10) * Math.PI; // 180deg -> 0deg
-        const x1 = cx + rOuter * Math.cos(angle);
-        const y1 = cy - rOuter * Math.sin(angle);
-        const x2 = cx + rInner * Math.cos(angle);
-        const y2 = cy - rInner * Math.sin(angle);
-        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-        line.setAttribute("x1", x1.toFixed(1));
-        line.setAttribute("y1", y1.toFixed(1));
-        line.setAttribute("x2", x2.toFixed(1));
-        line.setAttribute("y2", y2.toFixed(1));
-        g.appendChild(line);
-      }
-    });
-  }
-  drawTicks();
+  const companionCard = document.querySelector(".score-ring-card");
+  const companionRing = document.getElementById("companion-ring-fill");
+  const companionScore = document.getElementById("companion-score");
+  const companionStatus = document.getElementById("companion-status");
+  let companionAnimation = 0;
+  let resultContext = "";
+  let latestResultMessage = null;
 
   // ---------------------------------------------------------
   // Segmented control (stress_level) wiring
@@ -154,6 +133,13 @@
   function showState(name) {
     [stateIdle, stateLoading, stateResult, stateError].forEach((el) => (el.hidden = true));
     ({ idle: stateIdle, loading: stateLoading, result: stateResult, error: stateError }[name]).hidden = false;
+    if (name === "idle") resultCaptionEl.textContent = "Complete your check-in to see your signal.";
+    if (name === "loading") resultCaptionEl.textContent = "Reading your everyday rhythm…";
+    if (name === "error") resultCaptionEl.textContent = errorLabelEl.textContent;
+    updateCompanionGauge(name, name === "result" ? latestResultMessage?.score : 0);
+    sendMeter(name === "result" && latestResultMessage
+      ? latestResultMessage
+      : { type: "mindmeter:update", state: name, label: errorLabelEl.textContent, message: errorCopyEl.textContent });
   }
 
   function setSubmitting(isSubmitting) {
@@ -180,23 +166,15 @@
     };
   }
 
-  function renderResult(score) {
+  function renderResult(score, payload) {
     const clamped = Math.max(0, Math.min(10, score));
     const { label, context } = bandFor(clamped);
+    resultContext = context;
 
-    scoreNumberEl.textContent = score.toFixed(2);
-    scoreBandEl.textContent = label;
-    scoreContextEl.textContent = context;
+    scoreNumberEl.textContent = "0.00";
+    resultCaptionEl.textContent = `${label} · model estimate`;
 
-    // reset then animate the arc fill on next frame
-    gaugeFill.style.transition = "none";
-    gaugeFill.style.strokeDashoffset = String(GAUGE_ARC_LENGTH);
-    requestAnimationFrame(() => {
-      gaugeFill.style.transition = "";
-      const offset = GAUGE_ARC_LENGTH * (1 - clamped / 10);
-      gaugeFill.style.strokeDashoffset = String(offset);
-    });
-
+    latestResultMessage = { type: "mindmeter:update", state: "result", score: clamped, payload, label, message: context };
     showState("result");
   }
 
@@ -205,6 +183,57 @@
     errorCopyEl.textContent = copy;
     showState("error");
   }
+
+  const meterFrame = document.getElementById("wellbeing-meter");
+  let queuedMeterMessage = { type: "mindmeter:update", state: "idle" };
+  function sendMeter(message) {
+    queuedMeterMessage = message;
+    if (meterFrame?.contentWindow) meterFrame.contentWindow.postMessage(message, "*");
+  }
+  function updateCompanionGauge(state, score = 0) {
+    cancelAnimationFrame(companionAnimation);
+    companionCard.classList.toggle("is-loading", state === "loading");
+    if (state === "idle") {
+      companionScore.textContent = "—";
+      companionStatus.textContent = "Awaiting check-in";
+      companionRing.style.strokeDashoffset = "364.42";
+      companionRing.dataset.tone = "";
+      return;
+    }
+    if (state === "loading") {
+      companionScore.textContent = "···";
+      companionStatus.textContent = "Reading your rhythm";
+      return;
+    }
+    if (state === "error") {
+      companionScore.textContent = "—";
+      companionStatus.textContent = "Could not read signal";
+      companionRing.style.strokeDashoffset = "364.42";
+      return;
+    }
+    const target = Math.max(0, Math.min(10, Number(score) || 0));
+    companionStatus.textContent = target < 4 ? "Signal needs care" : target < 7 ? "Signal balanced" : "Signal strong";
+    companionRing.dataset.tone = target < 4 ? "strained" : target < 7 ? "balanced" : "strong";
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const duration = reduced ? 0 : 3000;
+    const start = performance.now();
+    const step = (now) => {
+      const progress = duration ? Math.min(1, (now - start) / duration) : 1;
+      const eased = 1 - Math.pow(1 - progress, 4);
+      const current = target * eased;
+      companionScore.textContent = current.toFixed(2);
+      companionRing.style.strokeDashoffset = String(364.42 * (1 - current / 10));
+      if (progress < 1) companionAnimation = requestAnimationFrame(step);
+    };
+    companionAnimation = requestAnimationFrame(step);
+  }
+  meterFrame?.addEventListener("load", () => sendMeter(queuedMeterMessage));
+  window.addEventListener("message", (event) => {
+    if (event.origin !== window.location.origin || event.source !== meterFrame?.contentWindow) return;
+    if (event.data?.type === "mindmeter:action" && event.data.action === "reset") {
+      showState("idle");
+    }
+  });
 
   // ---------------------------------------------------------
   // Parse FastAPI / Pydantic 422 error responses into
@@ -277,7 +306,7 @@
         return;
       }
 
-      renderResult(data.predicted_mental_health_score);
+      renderResult(data.predicted_mental_health_score, payload);
     } catch (err) {
       renderError(
         "Can't reach the server",
@@ -302,3 +331,8 @@
     showState("idle");
   });
 })();
+
+
+
+
+

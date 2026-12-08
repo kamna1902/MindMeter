@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
@@ -8,20 +8,23 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css" />
-</head>S
+</head>
 <body>
 
 <div class="noise-overlay" aria-hidden="true"></div>
 
-<header class="site-header">
-  <div class="header-inner">
-    <span class="eyebrow">Student Wellness Analytics</span>
-    <h1 class="title">Mental Health <em>Signal</em></h1>
-    <p class="subtitle">A quick read on how habits, screen time, and stress are trending — modeled from your daily rhythm, not a diagnosis.</p>
-  </div>
-</header>
+<div class="pixel-frame" aria-hidden="true"></div>
 
-<main class="layout">
+<section class="intro" id="top"><div class="intro-gradient" aria-hidden="true"></div><nav class="portfolio-nav" aria-label="Main navigation"><a class="nav-brand" href="#overview">✳</a><div class="nav-links"><a href="#overview">Overview</a><a href="#predictor">Check-in</a><a href="#about">About</a></div><a class="nav-cta" href="#predictor">Get started <span>↗</span></a></nav><span class="intro-kicker"><span class="live-dot"></span> A MOMENT FOR YOURSELF</span><h1 class="intro-title">Make space for<br><em>your wellbeing.</em></h1><dotlottie-wc class="intro-cat" src="https://lottie.host/8cf4ba71-e5fb-44f3-8134-178c4d389417/0CCsdcgNIP.json" autoplay loop aria-label="Animated pink cat"></dotlottie-wc><p class="intro-desc">A simple check-in on the habits, rhythms, and small choices that shape how you feel.</p><a class="intro-link" href="#predictor">Start your check-in <span>↓</span></a><div class="intro-meta"><span>TAKES ABOUT 2 MINUTES</span><span>NO PRESSURE. JUST A PULSE CHECK.</span></div></section>
+<main class="page-content" id="overview"><section class="section-heading"><div><span class="section-index">01 / YOUR CHECK-IN</span><h2>A clearer picture<br>starts <em>with you.</em></h2></div><p>Share a few details about your routine to create a simple, personal snapshot.</p></section>
+
+
+<div class="integration-state" hidden>
+  <span id="score-number">—</span><span id="result-caption"></span><span id="error-label"></span><span id="error-copy"></span>
+  <button id="reset-btn" type="button"></button><button id="error-retry-btn" type="button"></button>
+  <div id="state-idle"></div><div id="state-loading"></div><div id="state-result"></div><div id="state-error"></div>
+</div>
+<div class="layout" id="predictor">
 
   <!-- FORM PANEL -->
   <section class="panel form-panel" aria-labelledby="form-heading">
@@ -174,63 +177,82 @@
     </form>
   </section>
 
-  <!-- RESULT PANEL -->
-  <aside class="panel result-panel" aria-live="polite">
-    <div class="result-inner" id="result-inner">
-
-      <div class="state state-idle" id="state-idle">
-        <svg class="gauge gauge-idle" viewBox="0 0 240 160" aria-hidden="true">
-          <path class="gauge-track" d="M 30 140 A 100 100 0 0 1 210 140" />
-          <g class="gauge-ticks"></g>
-        </svg>
-        <p class="idle-label">Your score will appear here</p>
-        <p class="idle-copy">Fill in the form and submit to generate a predicted mental health score from 0–10.</p>
-      </div>
-
-      <div class="state state-loading" id="state-loading" hidden>
-        <div class="pulse-ring"></div>
-        <p class="loading-label">Reading the signal…</p>
-        <p class="loading-copy">Running your habits through the model.</p>
-      </div>
-
-      <div class="state state-result" id="state-result" hidden>
-        <svg class="gauge gauge-result" viewBox="0 0 240 160" aria-hidden="true">
-          <defs>
-            <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#D9534F"/>
-              <stop offset="45%" stop-color="#E3B341"/>
-              <stop offset="100%" stop-color="#4C9A78"/>
-            </linearGradient>
-          </defs>
-          <path class="gauge-track" d="M 30 140 A 100 100 0 0 1 210 140" />
-          <path class="gauge-fill" id="gauge-fill" d="M 30 140 A 100 100 0 0 1 210 140" />
-          <g class="gauge-ticks"></g>
-          <circle class="gauge-needle-hub" cx="120" cy="140" r="5" />
-        </svg>
-        <div class="score-readout">
-          <span class="score-number" id="score-number">0.0</span>
-          <span class="score-max">/10</span>
-        </div>
-        <p class="score-band" id="score-band">—</p>
-        <p class="score-context" id="score-context"></p>
-        <button type="button" class="reset-btn" id="reset-btn">Run another read</button>
-      </div>
-
-      <div class="state state-error" id="state-error" hidden>
-        <div class="error-icon" aria-hidden="true">!</div>
-        <p class="error-copy" id="error-copy"></p>
-        <button type="button" class="reset-btn" id="error-retry-btn">Try again</button>
-      </div>
-
+  <section class="reference-meter-section" aria-label="Your wellbeing signal">
+  <iframe id="wellbeing-meter" src="storage-meter/index.html" title="MindMeter wellbeing score" loading="eager"></iframe>
+  <aside class="score-ring-card" aria-label="Circular wellbeing score">
+    <span class="ring-eyebrow">YOUR SIGNAL</span>
+    <div class="ring-visual">
+      <svg viewBox="0 0 140 140" role="img" aria-label="Score out of ten">
+        <circle class="ring-track" cx="70" cy="70" r="58"></circle>
+        <circle class="ring-fill" id="companion-ring-fill" cx="70" cy="70" r="58"></circle>
+      </svg>
+      <span class="ring-value"><b id="companion-score">—</b><small>/10</small></span>
     </div>
+    <span class="ring-status" id="companion-status">Awaiting check-in</span>
   </aside>
+</section>
+</div>
 
 </main>
 
-<footer class="site-footer">
-  <p>Built for informational purposes only — this is not a clinical assessment. If you're struggling, please talk to someone you trust.</p>
+<footer class="sticker-footer" id="footer" aria-label="MindMeter footer">
+  <div class="sticker-footer-frame">
+    <div class="sticker-footer-top">
+      <a class="sticker-footer-mark" href="#top" aria-label="MindMeter home">✳ <span>mindmeter</span></a>
+      <a class="sticker-footer-message" href="#predictor">A little check-in, a little more clarity <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="sticker-footer-panel">
+      <div class="sticker-footer-columns">
+        <section>
+          <span class="sticker-footer-label">YOUR CHECK-IN</span>
+          <a class="sticker-footer-link" href="#predictor">Take a moment<br>for yourself <span>↗</span></a>
+        </section>
+        <section>
+          <span class="sticker-footer-label">A GENTLE REMINDER</span>
+          <p class="sticker-footer-copy">Your result is informational, not a diagnosis. Small steps count, and support is always okay to ask for.</p>
+        </section>
+        <section>
+          <span class="sticker-footer-label">EXPLORE</span>
+          <a class="sticker-footer-small-link" href="#overview">Overview <span>↗</span></a>
+          <a class="sticker-footer-small-link" href="#predictor">Check-in <span>↗</span></a>
+          <button class="sticker-footer-small-link footer-copy-link" id="copy-page-link" type="button">Copy page link <span>↗</span></button>
+        </section>
+      </div>
+
+      <div class="sticker-footer-stage" id="sticker-stage">
+        <span class="footer-sticker footer-sticker-star" role="button" aria-label="Star sticker. Use arrow keys to move, Escape to reset." tabindex="0">✳</span>
+        <span class="footer-sticker footer-sticker-smile" role="button" aria-label="Smiley sticker. Use arrow keys to move, Escape to reset." tabindex="0">☺</span>
+        <span class="footer-sticker footer-sticker-heart" role="button" aria-label="Heart sticker. Use arrow keys to move, Escape to reset." tabindex="0">♥</span>
+        <span class="footer-sticker footer-sticker-daisy" role="button" aria-label="Flower sticker. Use arrow keys to move, Escape to reset." tabindex="0">✿</span>
+        <span class="footer-sticker footer-sticker-bolt" role="button" aria-label="Lightning sticker. Use arrow keys to move, Escape to reset." tabindex="0">↯</span>
+        <button class="sticker-footer-wordmark" id="footer-wordmark" type="button" aria-label="Replay footer animation">mind<br>matter<span>.</span></button>
+      </div>
+
+      <div class="sticker-footer-bottom">
+        <p>© <span id="footer-year"></span> MindMeter <span class="footer-bottom-note">Made for a mindful moment.</span></p>
+        <button class="footer-credits-button" id="footer-credits-button" type="button" aria-expanded="false" aria-controls="footer-credits">Credits <span>＋</span></button>
+        <div class="footer-credits-pop" id="footer-credits" hidden>Designed with care · MindMeter wellbeing check-in</div>
+      </div>
+    </div>
+    <p class="sticker-footer-disclaimer">Built for informational purposes only — this is not a clinical assessment. If you're struggling, please talk to someone you trust.</p>
+  </div>
 </footer>
 
 <script src="script.js"></script>
+<script src="sticker-footer.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@lottiefiles/dotlottie-wc@latest/dist/dotlottie-wc.js"></script>
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,32 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storage Card</title>
+<link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+</head>
+<body>
+<main class="card" id="card">
+  <header class="top">
+    <div class="total"><span class="big" id="total">—</span><span class="of">/ 10 signal score</span></div>
+    <button class="rescan" id="rescan" type="button">
+      <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M13.2 8A5.2 5.2 0 1 1 11.6 4.3"/><path d="M12.6 1.8v2.9H9.7"/></svg>
+      <span>Run again</span>
+    </button>
+  </header>
+  <div class="status" id="status"></div>
+  <div class="barwrap" id="barwrap"><canvas id="bar"></canvas></div>
+  <ul class="legend" id="legend"></ul>
+  <footer class="foot">
+    <div class="msg" id="msg"></div>
+    <button class="action" id="action" type="button">Run again</button>
+  </footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
+
+
